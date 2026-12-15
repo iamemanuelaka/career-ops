@@ -22,6 +22,7 @@ import {
   appendToPipeline, appendToScanHistory, atomicWriteFile,
 } from '../../../scan.mjs';
 import { withPipelineLock } from '../../../pipeline-lock.mjs';
+import { localToday } from '../../../lib/local-today.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../../..');
 const behindProxy = Boolean(process.env.HTTPS_PROXY || process.env.https_proxy);
@@ -43,7 +44,6 @@ const NOT_AN_OFFER = [
 
 const fold = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const loadConfig = () => yaml.load(readFileSync(PORTALS_PATH, 'utf-8')) || {};
-const today = () => new Date().toISOString().slice(0, 10);
 const out = (o) => console.log(JSON.stringify(o, null, 2));
 
 async function probe(url) {
@@ -115,7 +115,7 @@ async function add(file, dryRun) {
   }
   if (!dryRun && kept.length) {
     await appendToPipeline(kept);
-    await appendToScanHistory(kept, today(), 'added');
+    await appendToScanHistory(kept, localToday(), 'added');
   }
   out({ dryRun, added: kept.length, rejected: rejected.length, kept, rejectedDetail: rejected });
 }
